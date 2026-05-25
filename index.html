@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Samana 💖</title>
+
+<!-- PWA Meta -->
+<meta name="application-name" content="Samana">
+<meta name="apple-mobile-web-app-title" content="Samana">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0010">
+<meta name="description" content="A birthday gift made with love, just for Samana 💖">
+
+<!-- PWA Icons (inline SVG as base64) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjgwIiBmaWxsPSIjMGEwMDEwIi8+PHRleHQgeT0iLjllbSIgZm9udC1zaXplPSIzNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIHg9IjI1NiI+8J2SljwvdGV4dD48L3N2Zz4=">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0010'/><text y='.9em' font-size='75' text-anchor='middle' x='50'>💖</text></svg>">
+
+<!-- PWA Manifest (inline) -->
+<link rel="manifest" href="data:application/manifest+json,{
+  %22name%22:%22Samana%22,
+  %22short_name%22:%22Samana%22,
+  %22description%22:%22A birthday gift made with love%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22background_color%22:%22%230a0010%22,
+  %22theme_color%22:%22%230a0010%22,
+  %22orientation%22:%22portrait%22,
+  %22icons%22:[{%22src%22:%22data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%230a0010'/><text y='.9em' font-size='360' text-anchor='middle' x='256'>💖</text></svg>%22,%22sizes%22:%22512x512%22,%22type%22:%22image/svg+xml%22}]
+}">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842;
+    --rose: #ff6b9d;
+    --deep: #0a0010;
+    --magenta: #c8146e;
+    --lavender: #d4a8ff;
+    --cream: #fff8f0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    position: fixed;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ff6b9d, #c8146e);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease;
+    box-shadow: 0 0 18px 4px rgba(255,107,157,0.6);
+  }
+  .cursor-trail {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    opacity: 0.7;
+    transition: all 0.18s ease;
+  }
+
+  #bgCanvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ===== SCENE 1: INTRO ===== */
+  #scene1 {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 60px 20px;
+    background: radial-gradient(ellipse at 50% 40%, #2a0030 0%, #0a0010 70%);
+    overflow: hidden;
+  }
+
+  .intro-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(245,200,66,0.15);
+    animation: ringPulse 4s ease-in-out infinite;
+  }
+  @keyframes ringPulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.3; }
+    50% { transform: translate(-50%,-50%) scale(1.08); opacity: 0.6; }
+  }
+
+  .date-stamp {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  .main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 0.9;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 1.2s 0.6s forwards;
+    background: linear-gradient(135deg, #fff8f0 20%, #f5c842 50%, #ff6b9d 80%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 40px rgba(245,200,66,0.3));
+  }
+
+  .name-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 12vw, 8rem);
+    font-weight: 700;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 1.2s 1s forwards;
+    background: linear-gradient(135deg, #ff6b9d 0%, #f5c842 50%, #d4a8ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 50px rgba(255,107,157,0.5));
+    margin-top: 8px;
+    line-height: 1;
+  }
+
+  .sub-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.2rem, 3.5vw, 2.2rem);
+    color: var(--rose);
+    opacity: 0;
+    animation: fadeUp 1s 1.6s forwards;
+    margin-top: 16px;
+    text-shadow: 0 0 30px rgba(255,107,157,0.5);
+    text-align: center;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    animation: fadeIn 1s 2.8s forwards;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-align: center;
+  }
+  .scroll-arrow {
+    width: 20px; height: 20px;
+    border-right: 1px solid var(--gold);
+    border-bottom: 1px solid var(--gold);
+    transform: rotate(45deg);
+    animation: bounce 1.5s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(6px)} }
+
+  /* ===== SCENE 2: SCROLL-BASED FULL SCREEN REELS ===== */
+  /* Each reel is a full-screen section, revealed by scrolling */
+  .reel-section {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    padding: 80px 40px;
+    overflow: hidden;
+  }
+
+  .reel-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+  }
+
+  /* Cinematic black bars via padding */
+  .reel-section::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0;
+    height: 70px;
+    background: #000;
+    z-index: 2;
+    top: 0;
+    box-shadow: 0 0 40px 20px #000;
+  }
+  .reel-bottom-bar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 70px;
+    background: #000;
+    z-index: 2;
+    box-shadow: 0 0 40px 20px #000;
+  }
+
+  .reel-bg-gradient {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: transform 1s ease;
+  }
+
+  .reel-content {
+    position: relative;
+    z-index: 3;
+    max-width: 800px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .reel-content.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reel-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3.4rem);
+    font-style: italic;
+    line-height: 1.35;
+    text-shadow: 0 2px 40px rgba(0,0,0,0.9);
+    color: #fff;
+  }
+  .reel-emoji {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    margin-top: 24px;
+    animation: floatEmoji 3s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes floatEmoji { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .reel-author {
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    letter-spacing: 0.35em;
+    color: var(--rose);
+    margin-top: 26px;
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(255,107,157,0.5);
+  }
+
+  /* Reel backgrounds */
+  #reel-a .reel-bg-gradient { background: radial-gradient(ellipse at 30% 40%, #3d0050 0%, #0a0010 70%); }
+  #reel-b .reel-bg-gradient { background: radial-gradient(ellipse at 70% 30%, #001a3d 0%, #0a0010 70%); }
+  #reel-c .reel-bg-gradient { background: radial-gradient(ellipse at 50% 70%, #3d0015 0%, #0a0010 70%); }
+  #reel-d .reel-bg-gradient { background: radial-gradient(ellipse at 20% 50%, #1a2500 0%, #0a0010 70%); }
+  #reel-e .reel-bg-gradient { background: radial-gradient(ellipse at 80% 20%, #250040 0%, #0a0010 70%); }
+  #reel-f .reel-bg-gradient { background: radial-gradient(ellipse at 50% 50%, #3d1500 0%, #0a0010 70%); }
+
+  /* ===== SCENE 3: MESSAGE ===== */
+  #scene3 {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 80px 20px;
+    background: radial-gradient(ellipse at 30% 60%, #1a0025 0%, #0a0010 60%);
+    overflow: hidden;
+  }
+  .petals-container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .petal {
+    position: absolute;
+    top: -30px;
+    font-size: 1.2rem;
+    animation: petalFall linear infinite;
+    opacity: 0.7;
+  }
+  @keyframes petalFall {
+    0% { transform: translateY(-30px) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .message-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(245,200,66,0.2);
+    border-radius: 24px;
+    padding: clamp(30px, 6vw, 70px);
+    max-width: 750px;
+    width: 100%;
+    position: relative;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 80px rgba(200,20,110,0.1), inset 0 0 40px rgba(245,200,66,0.03);
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 1s ease;
+  }
+  .message-card.visible { opacity: 1; transform: translateY(0); }
+
+  .card-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-label::before, .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .message-text {
+    font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+    line-height: 1.9;
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(255,248,240,0.9);
+    text-align: center;
+  }
+
+  .message-signature {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    color: var(--rose);
+    text-align: center;
+    margin-top: 32px;
+    text-shadow: 0 0 20px rgba(255,107,157,0.4);
+  }
+
+  /* ===== SCENE 4: WISHES ===== */
+  #scene4 {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 80px 20px;
+    background: linear-gradient(180deg, #0a0010 0%, #0f001a 50%, #0a0010 100%);
+  }
+
+  /* Promise Card */
+  .promise-card {
+    position: relative;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(245,200,66,0.3);
+    border-radius: 28px;
+    padding: clamp(36px, 6vw, 70px) clamp(28px, 5vw, 60px);
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 100px rgba(200,20,110,0.12), inset 0 0 60px rgba(245,200,66,0.04);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1s ease, transform 1s ease;
+    margin-bottom: 50px;
+  }
+  .promise-card.visible { opacity: 1; transform: translateY(0); }
+
+  .promise-ring {
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    border: 1px solid rgba(245,200,66,0.08);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    animation: ringPulse 5s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .promise-icon {
+    font-size: 3.5rem;
+    margin-bottom: 18px;
+    animation: floatEmoji 4s ease-in-out infinite;
+    display: block;
+  }
+  .promise-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-style: italic;
+    color: var(--gold);
+    margin-bottom: 22px;
+    letter-spacing: 0.02em;
+  }
+  .promise-text {
+    font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+    line-height: 2;
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(255,248,240,0.88);
+  }
+  .promise-seal {
+    margin-top: 28px;
+    font-size: 0.78rem;
+    letter-spacing: 0.35em;
+    color: var(--rose);
+    text-transform: uppercase;
+    text-shadow: 0 0 20px rgba(255,107,157,0.4);
+  }
+
+  /* Carousel */
+  .carousel-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 620px;
+    width: 100%;
+    position: relative;
+  }
+  .carousel {
+    flex: 1;
+    overflow: hidden;
+    border-radius: 20px;
+    position: relative;
+    min-height: 200px;
+  }
+  .car-slide {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 36px 28px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,107,157,0.18);
+    border-radius: 20px;
+    animation: carIn 0.5s ease forwards;
+  }
+  .car-slide.active { display: flex; }
+  @keyframes carIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .car-emoji { font-size: 2.5rem; margin-bottom: 14px; }
+  .car-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+  .car-desc {
+    font-size: 0.92rem;
+    color: rgba(255,248,240,0.65);
+    line-height: 1.65;
+  }
+  .car-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.25s;
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .car-btn:hover { background: var(--rose); border-color: var(--rose); transform: scale(1.1); }
+  .car-dots {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .cdot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .cdot.active { width: 22px; border-radius: 3px; background: var(--gold); }
+
+  /* ===== SCENE 5: FINALE ===== */
+  #scene5 {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 60px 20px;
+    background: radial-gradient(ellipse at 50% 50%, #1e0030 0%, #0a0010 70%);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .finale-emoji {
+    font-size: clamp(3rem, 8vw, 6rem);
+    margin-bottom: 16px;
+    animation: heartbeat 1.2s ease-in-out infinite;
+    display: block;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14% { transform: scale(1.15); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.1); }
+    70% { transform: scale(1); }
+  }
+
+  .finale-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2rem, 6vw, 5rem);
+    background: linear-gradient(135deg, var(--gold), var(--rose), var(--lavender));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 30px rgba(245,200,66,0.3));
+    line-height: 1.15;
+  }
+
+  .finale-name {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(3rem, 10vw, 7rem);
+    background: linear-gradient(135deg, #ff6b9d, #f5c842, #d4a8ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 40px rgba(255,107,157,0.5));
+    line-height: 1;
+    margin-top: 4px;
+    animation: nameGlow 3s ease-in-out infinite;
+  }
+  @keyframes nameGlow {
+    0%,100% { filter: drop-shadow(0 0 30px rgba(255,107,157,0.4)); }
+    50% { filter: drop-shadow(0 0 60px rgba(245,200,66,0.7)); }
+  }
+
+  .finale-sub {
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    color: rgba(255,248,240,0.6);
+    margin-top: 20px;
+    font-style: italic;
+    letter-spacing: 0.05em;
+  }
+
+  /* SECTION HEADINGS */
+  .section-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-style: italic;
+    text-align: center;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #fff8f0, var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section-sub {
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+    color: var(--rose);
+    text-align: center;
+    margin-bottom: 40px;
+    text-transform: uppercase;
+  }
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto 40px;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* SHARE */
+  .share-section {
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .share-btn {
+    padding: 14px 42px;
+    border: none;
+    border-radius: 100px;
+    background: linear-gradient(135deg, var(--magenta), #8b00ff);
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 30px rgba(200,20,110,0.4);
+  }
+  .share-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(200,20,110,0.5); }
+  .link-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 0.82rem;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    word-break: break-all;
+    max-width: 440px;
+    text-align: center;
+    display: none;
+    cursor: pointer;
+  }
+  .link-box.visible { display: block; }
+  .copy-note { font-size: 0.75rem; color: rgba(255,248,240,0.4); margin-top: 6px; }
+
+  /* ===== PWA INSTALL BANNER ===== */
+  #installBanner {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    z-index: 10000;
+    background: linear-gradient(135deg, #1a0025, #0f0018);
+    border: 1px solid rgba(245,200,66,0.35);
+    border-radius: 20px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(200,20,110,0.2);
+    backdrop-filter: blur(20px);
+    max-width: 360px;
+    width: calc(100vw - 40px);
+    transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  #installBanner.show { transform: translateX(-50%) translateY(0); }
+  .install-icon { font-size: 2.4rem; flex-shrink: 0; }
+  .install-text { flex: 1; }
+  .install-text strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    font-style: italic;
+    margin-bottom: 3px;
+  }
+  .install-text span {
+    font-size: 0.78rem;
+    color: rgba(255,248,240,0.55);
+    letter-spacing: 0.02em;
+  }
+  .install-actions { display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+  .btn-install {
+    padding: 9px 18px;
+    border: none;
+    border-radius: 100px;
+    background: linear-gradient(135deg, var(--magenta), #8b00ff);
+    color: #fff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.88rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(200,20,110,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-install:hover { transform: scale(1.05); box-shadow: 0 6px 28px rgba(200,20,110,0.55); }
+  .btn-dismiss {
+    background: none;
+    border: none;
+    color: rgba(255,248,240,0.35);
+    font-size: 0.75rem;
+    cursor: pointer;
+    text-align: center;
+    letter-spacing: 0.05em;
+    padding: 2px;
+    transition: color 0.2s;
+  }
+  .btn-dismiss:hover { color: rgba(255,248,240,0.7); }
+
+  /* iOS tip banner */
+  #iosBanner {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    z-index: 10000;
+    background: linear-gradient(135deg, #1a0025, #0f0018);
+    border: 1px solid rgba(245,200,66,0.35);
+    border-radius: 20px;
+    padding: 18px 22px;
+    max-width: 360px;
+    width: calc(100vw - 40px);
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    backdrop-filter: blur(20px);
+    transition: transform 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    display: none;
+  }
+  #iosBanner.show { transform: translateX(-50%) translateY(0); display: block; }
+  .ios-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-style: italic;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .ios-steps {
+    font-size: 0.82rem;
+    color: rgba(255,248,240,0.65);
+    line-height: 1.9;
+  }
+  .ios-steps span { color: var(--rose); font-size: 1rem; }
+  .btn-ios-close {
+    margin-top: 14px;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 100px;
+    color: rgba(255,248,240,0.5);
+    padding: 6px 20px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ios-close:hover { border-color: var(--rose); color: var(--rose); }
+
+  /* Grain overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.4;
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+<canvas id="bgCanvas"></canvas>
+
+<!-- ===== SCENE 1: OPENING ===== -->
+<section id="scene1">
+  <div class="intro-ring" style="width:300px;height:300px;left:50%;top:50%;transform:translate(-50%,-50%);animation-delay:0s"></div>
+  <div class="intro-ring" style="width:500px;height:500px;left:50%;top:50%;transform:translate(-50%,-50%);animation-delay:0.5s"></div>
+  <div class="intro-ring" style="width:700px;height:700px;left:50%;top:50%;transform:translate(-50%,-50%);animation-delay:1s"></div>
+
+  <p class="date-stamp">✨ A Very Special Day · Forever Remembered ✨</p>
+  <h1 class="main-title">Happy Birthday</h1>
+  <p class="name-title">Samana</p>
+  <p class="sub-title">The one who holds my whole heart 💖</p>
+
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ===== SCROLL-BASED CINEMATIC REELS ===== -->
+<section class="reel-section" id="reel-a">
+  <div class="reel-bg-gradient"></div>
+  <div class="reel-bottom-bar"></div>
+  <div class="reel-content" id="rc-a">
+    <p class="reel-quote">"Every moment with you is a chapter I never want to end."</p>
+    <span class="reel-emoji">🌹</span>
+    <p class="reel-author">— With all my love</p>
+  </div>
+</section>
+
+<section class="reel-section" id="reel-b">
+  <div class="reel-bg-gradient"></div>
+  <div class="reel-bottom-bar"></div>
+  <div class="reel-content" id="rc-b">
+    <p class="reel-quote">"You are the stars that guide me when the night feels darkest."</p>
+    <span class="reel-emoji">🌟✨🌙</span>
+    <p class="reel-author">— Your biggest fan</p>
+  </div>
+</section>
+
+<section class="reel-section" id="reel-c">
+  <div class="reel-bg-gradient"></div>
+  <div class="reel-bottom-bar"></div>
+  <div class="reel-content" id="rc-c">
+    <p class="reel-quote">"Your laughter is the soundtrack of my happiest memories."</p>
+    <span class="reel-emoji">💫💗</span>
+    <p class="reel-author">— Forever yours</p>
+  </div>
+</section>
+
+<section class="reel-section" id="reel-d">
+  <div class="reel-bg-gradient"></div>
+  <div class="reel-bottom-bar"></div>
+  <div class="reel-content" id="rc-d">
+    <p class="reel-quote">"The world became a more beautiful place the day you were born."</p>
+    <span class="reel-emoji">🌸🌺🌼</span>
+    <p class="reel-author">— Grateful every single day</p>
+  </div>
+</section>
+
+<section class="reel-section" id="reel-e">
+  <div class="reel-bg-gradient"></div>
+  <div class="reel-bottom-bar"></div>
+  <div class="reel-content" id="rc-e">
+    <p class="reel-quote">"Here's to all the adventures ahead and the stories we'll write together."</p>
+    <span class="reel-emoji">🗺️✈️🎉</span>
+    <p class="reel-author">— Your partner in everything</p>
+  </div>
+</section>
+
+<section class="reel-section" id="reel-f">
+  <div class="reel-bg-gradient"></div>
+  <div class="reel-bottom-bar"></div>
+  <div class="reel-content" id="rc-f">
+    <p class="reel-quote">"May today be only a glimpse of all the joy you deserve, Samana."</p>
+    <span class="reel-emoji">🎂🥂💝</span>
+    <p class="reel-author">— Happy Birthday, My Love</p>
+  </div>
+</section>
+
+<!-- ===== SCENE 3: LOVE LETTER ===== -->
+<section id="scene3">
+  <div class="petals-container" id="petalsContainer"></div>
+  <div class="message-card" id="messageCard">
+    <div class="card-label">A Letter From the Heart</div>
+    <p class="message-text">
+      Samana — on this incredible day, I want you to know that every single morning
+      I wake up grateful. Grateful that the universe was generous enough to put you in my life. 🌍<br><br>
+      You carry a light that doesn't just brighten a room; it warms an entire world.
+      Your smile is my favorite sight. Your voice is my favorite sound.
+      Your presence is my favorite feeling. Today is YOUR day, and you deserve
+      every candle, every wish, every star the sky can offer. 🕯️⭐<br><br>
+      So here's my wish for you on your birthday:
+      <em>may every dream you've ever whispered to yourself come rushing to life,
+      one beautiful moment at a time.</em> 🌸
+    </p>
+    <p class="message-signature">With endless love, always & forever — yours 💌</p>
+  </div>
+</section>
+
+<!-- ===== SCENE 4: PROMISE + SLIDE ===== -->
+<section id="scene4">
+  <p class="section-heading">My Promise To You, Samana</p>
+  <p class="section-sub">From my heart — one promise, forever</p>
+  <div class="divider"></div>
+
+  <!-- Single Big Promise Card -->
+  <div class="promise-card" id="promiseCard">
+    <div class="promise-ring"></div>
+    <div class="promise-icon">💍</div>
+    <div class="promise-title">I Promise You This</div>
+    <p class="promise-text">
+      No matter where life takes us — through every sunrise and every storm —
+      I promise to stand by your side, to choose you every single day,
+      to celebrate your wins as if they were my own,
+      and to love you deeper with every passing year.
+      <br><br>
+      <em>You are my promise, Samana. My greatest one. Always.</em>
+    </p>
+    <div class="promise-seal">💖 Sealed With Love 💖</div>
+  </div>
+
+  <!-- Slide Carousel -->
+  <div class="carousel-wrap">
+    <button class="car-btn car-prev" onclick="slideCarousel(-1)">&#8592;</button>
+    <div class="carousel" id="carousel">
+      <div class="car-slide active">
+        <div class="car-emoji">🌹</div>
+        <div class="car-title">Always By Your Side</div>
+        <div class="car-desc">Through every high and every low, I'll be your constant.</div>
+      </div>
+      <div class="car-slide">
+        <div class="car-emoji">🌟</div>
+        <div class="car-title">Your Biggest Believer</div>
+        <div class="car-desc">I'll believe in your dreams even on the days you forget to.</div>
+      </div>
+      <div class="car-slide">
+        <div class="car-emoji">💫</div>
+        <div class="car-title">Laughter Every Day</div>
+        <div class="car-desc">I promise to make you smile — even on the hardest days.</div>
+      </div>
+      <div class="car-slide">
+        <div class="car-emoji">🌸</div>
+        <div class="car-title">Growing Together</div>
+        <div class="car-desc">Every year with you is a new chapter I can't wait to write.</div>
+      </div>
+      <div class="car-slide">
+        <div class="car-emoji">💝</div>
+        <div class="car-title">Choosing You, Forever</div>
+        <div class="car-desc">Yesterday, today, tomorrow — always you, only you, Samana.</div>
+      </div>
+    </div>
+    <button class="car-btn car-next" onclick="slideCarousel(1)">&#8594;</button>
+  </div>
+  <div class="car-dots" id="carDots">
+    <span class="cdot active"></span>
+    <span class="cdot"></span>
+    <span class="cdot"></span>
+    <span class="cdot"></span>
+    <span class="cdot"></span>
+  </div>
+</section>
+
+<!-- ===== SCENE 5: FINALE ===== -->
+<section id="scene5">
+  <span class="finale-emoji">💖</span>
+  <h2 class="finale-title">Happy Birthday,</h2>
+  <p class="finale-name">Samana</p>
+  <p class="finale-sub">Today, tomorrow, and every single day after — I choose you. 🌹</p>
+
+  <div class="share-section">
+    <button class="share-btn" onclick="generateLink()">🔗 Generate Shareable Link</button>
+    <div class="link-box" id="linkBox">
+      <span id="linkText"></span>
+      <p class="copy-note">Click to copy · Share with love 💌</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ===== CURSOR =====
+  const cursor = document.getElementById('cursor');
+  const trail = document.getElementById('cursorTrail');
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  });
+  setInterval(() => {
+    tx += (mx - tx) * 0.15; ty += (my - ty) * 0.15;
+    trail.style.left = tx + 'px'; trail.style.top = ty + 'px';
+  }, 16);
+
+  // ===== CANVAS PARTICLES =====
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  const particles = [];
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * W; this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.3; this.vy = (Math.random() - 0.5) * 0.3;
+      this.size = Math.random() * 2 + 0.5;
+      this.life = Math.random() * 150;
+      this.maxLife = Math.random() * 200 + 100;
+      this.color = ['#f5c842','#ff6b9d','#d4a8ff','#ffffff'][Math.floor(Math.random()*4)];
+    }
+    update() { this.x += this.vx; this.y += this.vy; this.life++; if (this.life > this.maxLife) this.reset(); }
+    draw() {
+      const alpha = Math.sin((this.life / this.maxLife) * Math.PI) * 0.6;
+      ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+      ctx.fillStyle = this.color; ctx.globalAlpha = alpha; ctx.fill();
+    }
+  }
+  for (let i = 0; i < 120; i++) particles.push(new Particle());
+  function animCanvas() {
+    ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1;
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animCanvas);
+  }
+  animCanvas();
+
+  // ===== PETAL RAIN =====
+  const petals = ['🌸','🌺','🌹','✨','💗','⭐','🌷','💫','🌼'];
+  const pc = document.getElementById('petalsContainer');
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = petals[Math.floor(Math.random()*petals.length)];
+    p.style.left = Math.random()*100 + '%';
+    p.style.fontSize = (0.8 + Math.random()*1.2) + 'rem';
+    p.style.animationDuration = (6 + Math.random()*8) + 's';
+    p.style.animationDelay = (-Math.random()*10) + 's';
+    p.style.opacity = 0.5 + Math.random()*0.4;
+    pc.appendChild(p);
+  }
+
+  // ===== SCROLL REVEAL — reels + cards =====
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // wish cards stagger
+        const cards = e.target.querySelectorAll('.wish-card');
+        cards.forEach((c, i) => setTimeout(() => c.classList.add('visible'), i * 80));
+      }
+    });
+  }, { threshold: 0.25 });
+
+  // Reel contents
+  document.querySelectorAll('.reel-content').forEach(el => revealObserver.observe(el));
+  // Message card
+  revealObserver.observe(document.getElementById('messageCard'));
+  // Promise card
+  revealObserver.observe(document.getElementById('promiseCard'));
+
+  // ===== CAROUSEL =====
+  let carIdx = 0;
+  const slides = document.querySelectorAll('.car-slide');
+  const dots = document.querySelectorAll('.cdot');
+  function showSlide(n) {
+    slides[carIdx].classList.remove('active');
+    dots[carIdx].classList.remove('active');
+    carIdx = (n + slides.length) % slides.length;
+    slides[carIdx].classList.add('active');
+    dots[carIdx].classList.add('active');
+  }
+  function slideCarousel(dir) { showSlide(carIdx + dir); }
+  dots.forEach((d, i) => d.addEventListener('click', () => showSlide(i)));
+  // Auto-advance carousel
+  setInterval(() => slideCarousel(1), 3800);
+
+  // ===== SPARKLE ON CLICK =====
+  document.addEventListener('click', e => {
+    for (let i = 0; i < 8; i++) {
+      const spark = document.createElement('div');
+      const angle = (i / 8) * Math.PI * 2;
+      const dist = 40 + Math.random() * 30;
+      const dx = Math.cos(angle) * dist, dy = Math.sin(angle) * dist;
+      const id = 'sk' + Date.now() + i;
+      const styleEl = document.createElement('style');
+      styleEl.textContent = `@keyframes ${id} { to { transform: translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)); opacity: 0; } }`;
+      document.head.appendChild(styleEl);
+      spark.style.cssText = `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:6px;height:6px;border-radius:50%;background:${['#f5c842','#ff6b9d','#d4a8ff','#fff'][i%4]};pointer-events:none;z-index:9999;transform:translate(-50%,-50%);animation:${id} 0.7s ease forwards;`;
+      document.body.appendChild(spark);
+      setTimeout(() => { spark.remove(); styleEl.remove(); }, 700);
+    }
+  });
+
+  // ===== LINK GENERATOR =====
+  function generateLink() {
+    const box = document.getElementById('linkBox');
+    const link = document.getElementById('linkText');
+    const url = window.location.href.split('#')[0];
+    link.textContent = url;
+    box.classList.add('visible');
+    box.onclick = () => {
+      navigator.clipboard.writeText(url).then(() => {
+        link.textContent = '✅ Copied to clipboard!';
+        setTimeout(() => link.textContent = url, 2500);
+      });
+    };
+  }
+</script>
+
+<!-- ===== PWA INSTALL BANNER ===== -->
+<div id="installBanner">
+  <div class="install-icon">💖</div>
+  <div class="install-text">
+    <strong>Install "Samana"</strong>
+    <span>Add to your home screen as an app</span>
+  </div>
+  <div class="install-actions">
+    <button class="btn-install" id="btnInstall">Install</button>
+    <button class="btn-dismiss" id="btnDismiss">Not now</button>
+  </div>
+</div>
+
+<!-- iOS Safari tip -->
+<div id="iosBanner">
+  <div class="ios-title">✨ Install "Samana" on your iPhone</div>
+  <div class="ios-steps">
+    Tap <span>⎙</span> Share at the bottom of Safari<br>
+    then tap <span>＋</span> <strong style="color:var(--cream)">"Add to Home Screen"</strong><br>
+    Name it <strong style="color:var(--gold)">Samana</strong> and tap Add 💖
+  </div>
+  <button class="btn-ios-close" id="btnIosClose">Got it ✓</button>
+</div>
+
+<script>
+  // ===== SERVICE WORKER =====
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+      const CACHE = 'samana-v1';
+      self.addEventListener('install', e => {
+        self.skipWaiting();
+      });
+      self.addEventListener('fetch', e => {
+        e.respondWith(
+          caches.open(CACHE).then(cache =>
+            cache.match(e.request).then(cached => {
+              const fresh = fetch(e.request).then(res => {
+                cache.put(e.request, res.clone());
+                return res;
+              }).catch(() => cached);
+              return cached || fresh;
+            })
+          )
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(() => {});
+  }
+
+  // ===== INSTALL PROMPT (Android / Chrome) =====
+  let deferredPrompt = null;
+  const banner = document.getElementById('installBanner');
+  const btnInstall = document.getElementById('btnInstall');
+  const btnDismiss = document.getElementById('btnDismiss');
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    setTimeout(() => banner.classList.add('show'), 2500);
+  });
+
+  btnInstall.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    banner.classList.remove('show');
+  });
+
+  btnDismiss.addEventListener('click', () => {
+    banner.classList.remove('show');
+  });
+
+  // Hide banner once installed
+  window.addEventListener('appinstalled', () => {
+    banner.classList.remove('show');
+  });
+
+  // ===== iOS SAFARI PROMPT =====
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandalone = window.navigator.standalone === true;
+  const iosBanner = document.getElementById('iosBanner');
+  const btnIosClose = document.getElementById('btnIosClose');
+
+  if (isIos && !isInStandalone) {
+    setTimeout(() => iosBanner.classList.add('show'), 2800);
+  }
+  btnIosClose.addEventListener('click', () => {
+    iosBanner.classList.remove('show');
+    setTimeout(() => iosBanner.style.display = 'none', 500);
+  });
+</script>
+</body>
+</html>
